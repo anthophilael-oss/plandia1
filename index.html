@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MI PLANIFICACIÓN DÍA 1</title>
+    <!-- Tailwind CSS para diseño responsivo y estético -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- html2canvas para capturar y descargar la ficha completada como imagen PNG -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Google Fonts: Nunito con tipografía clara y amigable para 1.º de Primaria -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Fondo en familia de color dorado / ámbar */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 50%, #fef08a 100%);
+            min-height: 100vh;
+        }
+        /* Líneas de escritura doradas/ámbar tipo cuaderno */
+        .input-line {
+            border: none;
+            border-bottom: 3px dashed #d97706;
+            background-color: rgba(255, 255, 255, 0.88);
+            border-radius: 0.5rem 0.5rem 0 0;
+            padding: 0.25rem 0.75rem;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #78350f;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .input-line:focus {
+            border-bottom: 3px solid #b45309;
+            background-color: #ffffff;
+            box-shadow: 0 4px 10px -2px rgba(217, 119, 6, 0.25);
+        }
+        /* Tarjeta seleccionada en ámbar/dorado intenso */
+        .selected-card {
+            transform: scale(1.02);
+            border-color: #d97706 !important;
+            background-color: #fef3c7 !important;
+            box-shadow: 0 10px 15px -3px rgba(217, 119, 6, 0.25);
+        }
+        /* Animación de pulso cuando el micrófono está grabando */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .recording-active {
+            animation: pulse-ring 1.5s infinite;
+            background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-6 md:p-8 text-amber-950">
+
+    <!-- Notificación flotante en tonos dorados/ámbar -->
+    <div id="toast-msg" class="fixed top-5 right-5 z-50 hidden transform transition-all duration-300 bg-amber-700 text-white px-6 py-4 rounded-2xl shadow-2xl text-xl font-bold flex items-center gap-3 border-2 border-amber-300">
+        <span id="toast-icon">✨</span>
+        <span id="toast-text">Mensaje</span>
+    </div>
+
+    <!-- Contenedor Principal de la Ficha (Se captura completo al descargar) -->
+    <main id="ficha-capturable" class="max-w-4xl mx-auto bg-white rounded-3xl shadow-2xl border-4 border-amber-400 overflow-hidden p-5 sm:p-8 md:p-10">
+        
+        <!-- ENCABEZADO -->
+        <header class="bg-gradient-to-r from-amber-600 via-yellow-600 to-amber-700 text-white rounded-2xl p-6 sm:p-8 text-center shadow-lg mb-8">
+            <h1 class="text-2xl sm:text-4xl font-black tracking-wide mb-2 leading-tight">
+                MI PLANIFICACIÓN DÍA 1
+            </h1>
+            <p class="text-lg sm:text-2xl font-bold text-amber-50 bg-white/20 inline-block px-5 py-1.5 rounded-full">
+                Método Luna Lectora 5D | Primaria
+            </p>
+        </header>
+
+        <!-- DATOS DEL ESTUDIANTE -->
+        <section class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 sm:p-6 mb-8 space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center gap-4">
+                <div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-2">
+                    <label for="nombre" class="text-xl sm:text-2xl font-extrabold text-amber-950 whitespace-nowrap">Mi nombre:</label>
+                    <input type="text" id="nombre" placeholder="Escribe tu nombre aquí..." class="input-line w-full">
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xl sm:text-2xl font-extrabold text-amber-950">Fecha:</span>
+                    <input type="text" id="fecha-dia" maxlength="2" placeholder="DD" class="input-line w-16 text-center">
+                    <span class="text-2xl font-black text-amber-700">/</span>
+                    <input type="text" id="fecha-mes" maxlength="2" placeholder="MM" class="input-line w-16 text-center">
+                    <span class="text-2xl font-black text-amber-700">/</span>
+                    <input type="text" id="fecha-anio" maxlength="4" placeholder="AAAA" class="input-line w-24 text-center">
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 pt-1">
+                <label for="cuento-semana" class="text-xl sm:text-2xl font-extrabold text-amber-950 whitespace-nowrap">Cuento de la semana:</label>
+                <input type="text" id="cuento-semana" placeholder="Escribe el cuento de la semana..." class="input-line w-full">
+            </div>
+        </section>
+
+        <!-- SECCIÓN 1: META DE HOY -->
+        <section class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-5 sm:p-7 mb-8">
+            <h2 class="text-2xl sm:text-3xl font-black text-amber-900 mb-2">
+                🎯 1. ¿Qué voy a lograr en el Día 1?
+            </h2>
+            <p class="text-xl sm:text-2xl font-bold text-slate-700 mb-6">
+                Lee el texto al inicio, ahí se encuentra la meta de hoy (puedes elegir más de una opción):
+            </p>
+
+            <div class="space-y-4">
+                <div onclick="toggleCheck('meta-0')" id="card-meta-0" class="bg-white border-4 border-amber-200 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all hover:border-amber-400">
+                    <div id="box-meta-0" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-4 border-amber-500 bg-amber-50 flex items-center justify-center text-3xl font-black text-amber-700 shrink-0 select-none">
+                        [ ]
+                    </div>
+                    <span class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                        Descubrir la historia y las palabras nuevas.
+                    </span>
+                </div>
+
+                <div onclick="toggleCheck('meta-1')" id="card-meta-1" class="bg-white border-4 border-amber-200 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all hover:border-amber-400">
+                    <div id="box-meta-1" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-4 border-amber-500 bg-amber-50 flex items-center justify-center text-3xl font-black text-amber-700 shrink-0 select-none">
+                        [ ]
+                    </div>
+                    <span class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                        Escuchar con atención y repetir claro en Modo Eco.
+                    </span>
+                </div>
+
+                <div onclick="toggleCheck('meta-2')" id="card-meta-2" class="bg-white border-4 border-amber-200 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all hover:border-amber-400">
+                    <div id="box-meta-2" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-4 border-amber-500 bg-amber-50 flex items-center justify-center text-3xl font-black text-amber-700 shrink-0 select-none">
+                        [ ]
+                    </div>
+                    <span class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                        Completar mi primer entrenamiento con Luna Lectora.
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: PREPARO MIS SENTIDOS -->
+        <section class="bg-yellow-50/75 border-2 border-yellow-300 rounded-2xl p-5 sm:p-7 mb-8">
+            <h2 class="text-2xl sm:text-3xl font-black text-amber-950 mb-2">
+                🧠 2. ¿Cómo me alisto para aprender?
+            </h2>
+            <p class="text-xl sm:text-2xl font-bold text-slate-700 mb-6">
+                Marca con un check (✔️) cómo vas a preparar tu cuerpo y tu mente antes de empezar (puedes elegir más de una opción):
+            </p>
+
+            <!-- Encabezados de sentidos -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5 text-center">
+                <div class="bg-amber-100 border-2 border-amber-400 rounded-xl py-2.5 px-4 text-xl font-black text-amber-950">
+                    👂 MIS OÍDOS
+                </div>
+                <div class="bg-amber-100 border-2 border-amber-400 rounded-xl py-2.5 px-4 text-xl font-black text-amber-950">
+                    👁️ MIS OJOS
+                </div>
+                <div class="bg-amber-100 border-2 border-amber-400 rounded-xl py-2.5 px-4 text-xl font-black text-amber-950">
+                    🗣️ MI VOZ
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div onclick="toggleCheck('sentido-0')" id="card-sentido-0" class="bg-white border-4 border-yellow-300 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all hover:border-amber-400">
+                    <div id="box-sentido-0" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-4 border-amber-500 bg-amber-50 flex items-center justify-center text-3xl font-black text-amber-700 shrink-0 select-none">
+                        [ ]
+                    </div>
+                    <span class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                        Listos para escuchar la voz del cuento y las palabras.
+                    </span>
+                </div>
+
+                <div onclick="toggleCheck('sentido-1')" id="card-sentido-1" class="bg-white border-4 border-yellow-300 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all hover:border-amber-400">
+                    <div id="box-sentido-1" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-4 border-amber-500 bg-amber-50 flex items-center justify-center text-3xl font-black text-amber-700 shrink-0 select-none">
+                        [ ]
+                    </div>
+                    <span class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                        Listos para mirar las imágenes y sorpresas del video.
+                    </span>
+                </div>
+
+                <div onclick="toggleCheck('sentido-2')" id="card-sentido-2" class="bg-white border-4 border-yellow-300 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all hover:border-amber-400">
+                    <div id="box-sentido-2" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-4 border-amber-500 bg-amber-50 flex items-center justify-center text-3xl font-black text-amber-700 shrink-0 select-none">
+                        [ ]
+                    </div>
+                    <span class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                        Lista para tomar aire y repetir fuerte en Modo Eco.
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: ESTRATEGIA DE LECTURA -->
+        <section class="bg-amber-50/75 border-2 border-amber-200 rounded-2xl p-5 sm:p-7 mb-8">
+            <h2 class="text-2xl sm:text-3xl font-black text-amber-900 mb-2">
+                💡 3. ¿Cómo lo voy a hacer súper bien?
+            </h2>
+            <p class="text-xl sm:text-2xl font-bold text-slate-700 mb-6">
+                Marca la superpotencia que vas a usar hoy (puedes elegir más de una opción):
+            </p>
+
+            <div class="space-y-4">
+                <div onclick="toggleCheck('est-0')" id="card-est-0" class="bg-white border-4 border-amber-200 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all hover:border-amber-400">
+                    <div id="box-est-0" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-4 border-amber-500 bg-amber-50 flex items-center justify-center text-3xl font-black text-amber-700 shrink-0 select-none">
+                        [ ]
+                    </div>
+                    <span class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                        Estrategia 1: Haré silencio cuando la voz hable y repetiré apenas me toque mi turno.
+                    </span>
+                </div>
+
+                <div onclick="toggleCheck('est-1')" id="card-est-1" class="bg-white border-4 border-amber-200 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all hover:border-amber-400">
+                    <div id="box-est-1" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-4 border-amber-500 bg-amber-50 flex items-center justify-center text-3xl font-black text-amber-700 shrink-0 select-none">
+                        [ ]
+                    </div>
+                    <span class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                        Estrategia 2: Miraré el dibujo de la palabra para recordar qué significa.
+                    </span>
+                </div>
+
+                <div onclick="toggleCheck('est-2')" id="card-est-2" class="bg-white border-4 border-amber-200 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all hover:border-amber-400">
+                    <div id="box-est-2" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-4 border-amber-500 bg-amber-50 flex items-center justify-center text-3xl font-black text-amber-700 shrink-0 select-none">
+                        [ ]
+                    </div>
+                    <span class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                        Estrategia 3: Tomaré aire por la nariz antes de pronunciar la palabra difícil.
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: PLAN DE AUXILIO -->
+        <section class="bg-yellow-50/75 border-2 border-yellow-300 rounded-2xl p-5 sm:p-7 mb-8">
+            <h2 class="text-2xl sm:text-3xl font-black text-amber-950 mb-2">
+                🛡️ 4. ¿Qué haré si una palabra me cuesta o me trabo?
+            </h2>
+            <p class="text-xl sm:text-2xl font-bold text-slate-700 mb-6">
+                Si me encuentro con una palabra difícil hoy, yo voy a... (puedes elegir más de una opción)
+            </p>
+
+            <div class="space-y-4">
+                <div onclick="toggleCheck('aux-0')" id="card-aux-0" class="bg-white border-4 border-yellow-300 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all hover:border-amber-400">
+                    <div id="box-aux-0" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-4 border-amber-500 bg-amber-50 flex items-center justify-center text-3xl font-black text-amber-700 shrink-0 select-none">
+                        [ ]
+                    </div>
+                    <span class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                        Volver a escuchar con calma cómo la pronuncia Luna Lectora.
+                    </span>
+                </div>
+
+                <div onclick="toggleCheck('aux-1')" id="card-aux-1" class="bg-white border-4 border-yellow-300 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all hover:border-amber-400">
+                    <div id="box-aux-1" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-4 border-amber-500 bg-amber-50 flex items-center justify-center text-3xl font-black text-amber-700 shrink-0 select-none">
+                        [ ]
+                    </div>
+                    <span class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                        Intentarlo de nuevo sin miedo a equivocarme.
+                    </span>
+                </div>
+
+                <div onclick="toggleCheck('aux-2')" id="card-aux-2" class="bg-white border-4 border-yellow-300 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all hover:border-amber-400">
+                    <div id="box-aux-2" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-4 border-amber-500 bg-amber-50 flex items-center justify-center text-3xl font-black text-amber-700 shrink-0 select-none">
+                        [ ]
+                    </div>
+                    <span class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                        Pedir ayuda levantando la mano o mirando a mi acompañante.
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 5: MI FIRMA DE COMPROMISO -->
+        <section class="bg-amber-50/80 border-2 border-amber-300 rounded-2xl p-5 sm:p-7 mb-8">
+            <h2 class="text-2xl sm:text-3xl font-black text-amber-900 mb-2">
+                🔥 5. MI FIRMA DE COMPROMISO
+            </h2>
+            <p class="text-xl sm:text-2xl font-bold text-slate-700 mb-6">
+                Marca tu carita de arranque y haz tu garabato o firma para empezar:
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-6">
+                <!-- Carita 1 -->
+                <button type="button" onclick="selectMood(0)" id="mood-0" class="mood-btn bg-white border-4 border-amber-200 rounded-2xl p-5 flex flex-col items-center justify-between gap-3 transition-all hover:border-amber-400 cursor-pointer">
+                    <span class="text-6xl sm:text-7xl transition-transform duration-300" id="mood-emoji-0">😃</span>
+                    <span class="text-xl sm:text-2xl font-extrabold text-center text-slate-800">¡Estoy listo y motivado!</span>
+                    <div class="mt-1 px-4 py-1 rounded-xl bg-amber-100 text-amber-900 font-black text-2xl tracking-widest" id="mood-mark-0">
+                        ( &nbsp;&nbsp; )
+                    </div>
+                </button>
+
+                <!-- Carita 2 -->
+                <button type="button" onclick="selectMood(1)" id="mood-1" class="mood-btn bg-white border-4 border-amber-200 rounded-2xl p-5 flex flex-col items-center justify-between gap-3 transition-all hover:border-amber-400 cursor-pointer">
+                    <span class="text-6xl sm:text-7xl transition-transform duration-300" id="mood-emoji-1">🧐</span>
+                    <span class="text-xl sm:text-2xl font-extrabold text-center text-slate-800">¡Estoy concentrado!</span>
+                    <div class="mt-1 px-4 py-1 rounded-xl bg-amber-100 text-amber-900 font-black text-2xl tracking-widest" id="mood-mark-1">
+                        ( &nbsp;&nbsp; )
+                    </div>
+                </button>
+            </div>
+
+            <!-- Recuadro para firma, garabato o huellita (con soporte táctil/ratón y voz/texto) -->
+            <div class="bg-white border-4 border-amber-400 rounded-2xl p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <label for="firma-texto" class="text-xl sm:text-2xl font-black text-amber-950">
+                        Mi firma o huellita de superlector: ✍️
+                    </label>
+                    <button type="button" onclick="clearSignatureCanvas()" data-html2canvas-ignore="true" class="bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-base sm:text-lg px-4 py-2 rounded-xl transition-all cursor-pointer border-2 border-amber-300">
+                        Limpiar garabato
+                    </button>
+                </div>
+
+                <!-- Lienzo interactivo para garabato, firma o huellita -->
+                <div class="mb-4">
+                    <canvas id="firma-canvas" class="w-full h-40 sm:h-44 bg-amber-50/50 border-2 border-dashed border-amber-400 rounded-xl cursor-crosshair touch-none"></canvas>
+                </div>
+
+                <!-- Campo complementario para escribir nombre/firma o dictar -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <input type="text" id="firma-texto" placeholder="O escribe tu firma o nombre de superlector aquí..." class="input-line flex-1">
+                    <button type="button" onclick="toggleVoiceRecording()" id="mic-btn" data-html2canvas-ignore="true" class="bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-700 hover:to-yellow-700 text-white font-black text-lg px-5 py-3 rounded-xl shadow transition-all flex items-center justify-center gap-2 cursor-pointer border-2 border-amber-300 shrink-0">
+                        <span id="mic-icon" class="text-2xl">🎙️</span>
+                        <span id="mic-text">Dictar firma</span>
+                    </button>
+                </div>
+                <p id="mic-status" data-html2canvas-ignore="true" class="text-center text-base font-extrabold text-amber-800 mt-2 min-h-[1.5rem]"></p>
+            </div>
+        </section>
+
+        <!-- GUÍA DE APLICACIÓN RÁPIDA PARA EL ACOMPAÑANTE (2 MINUTOS) -->
+        <section class="bg-gradient-to-br from-amber-50 to-yellow-100 border-4 border-amber-400 rounded-2xl p-6 sm:p-8 mb-4">
+            <h2 class="text-2xl sm:text-3xl font-black text-amber-950 mb-4">
+                💡 Guía de aplicación rápida para el Acompañante (2 minutos)
+            </h2>
+            <ol class="list-decimal list-inside space-y-3 text-lg sm:text-xl font-bold text-slate-800 leading-relaxed">
+                <li>
+                    <span class="font-black text-amber-950">Diálogo verbal previo:</span> Pregúntale al niño: "Hoy es lunes de Modo Eco. ¿Cuál es nuestro plan antes de darle 'play' al video?".
+                </li>
+                <li>
+                    <span class="font-black text-amber-950">Lectura guiada de las opciones:</span> Lee cada recuadro en voz alta y deja que el niño elija su estrategia y su plan de auxilio.
+                </li>
+                <li>
+                    <span class="font-black text-amber-950">Paso a la acción:</span> Apenas firme o marque su carita, inicien de inmediato el video y el entrenamiento fonológico.
+                </li>
+            </ol>
+        </section>
+
+    </main>
+
+    <!-- BOTÓN PARA DESCARGAR RESPUESTAS DADAS -->
+    <div class="max-w-4xl mx-auto mt-8 mb-12 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <button type="button" onclick="downloadFicha()" id="download-btn" class="w-full sm:w-auto bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-700 hover:to-yellow-700 text-white font-black text-2xl sm:text-3xl px-8 py-5 rounded-3xl shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all flex items-center justify-center gap-3 cursor-pointer border-4 border-amber-300">
+            <span>📥</span>
+            <span>Descargar mis respuestas</span>
+        </button>
+    </div>
+
+    <script>
+        // Muestra una notificación flotante temporal en pantalla
+        function showToast(icon, text) {
+            const toast = document.getElementById('toast-msg');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-text').textContent = text;
+            toast.classList.remove('hidden');
+            clearTimeout(window.toastTimeout);
+            window.toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Alterna check (✔️) para metas, sentidos y estrategias
+        const checkStates = {};
+        function toggleCheck(id) {
+            checkStates[id] = !checkStates[id];
+            const box = document.getElementById(`box-${id}`);
+            const card = document.getElementById(`card-${id}`);
+            if (checkStates[id]) {
+                box.textContent = '✔️';
+                card.classList.add('selected-card');
+            } else {
+                box.textContent = '[ ]';
+                card.classList.remove('selected-card');
+            }
+        }
+
+        // Alterna check (✔️) para metas, sentidos, estrategias y plan de auxilio
+        const checkStates = {};
+        function toggleCheck(id) {
+            checkStates[id] = !checkStates[id];
+            const box = document.getElementById(`box-${id}`);
+            const card = document.getElementById(`card-${id}`);
+            if (checkStates[id]) {
+                box.textContent = '✔️';
+                card.classList.add('selected-card');
+            } else {
+                box.textContent = '[ ]';
+                card.classList.remove('selected-card');
+            }
+        }
+
+        // Sección 5: Selecciona carita de arranque
+        function selectMood(index) {
+            for (let i = 0; i < 2; i++) {
+                const btn = document.getElementById(`mood-${i}`);
+                const mark = document.getElementById(`mood-mark-${i}`);
+                const emoji = document.getElementById(`mood-emoji-${i}`);
+                if (i === index) {
+                    btn.classList.add('selected-card');
+                    mark.innerHTML = '( ✔️ )';
+                    mark.classList.replace('bg-amber-100', 'bg-amber-700');
+                    mark.classList.replace('text-amber-900', 'text-white');
+                    emoji.classList.add('scale-125');
+                } else {
+                    btn.classList.remove('selected-card');
+                    mark.innerHTML = '( &nbsp;&nbsp; )';
+                    mark.classList.replace('bg-amber-700', 'bg-amber-100');
+                    mark.classList.replace('text-white', 'text-amber-900');
+                    emoji.classList.remove('scale-125');
+                }
+            }
+        }
+
+        // Lienzo interactivo para firma, garabato o huellita
+        const canvas = document.getElementById('firma-canvas');
+        const ctx = canvas.getContext('2d');
+        let drawing = false;
+
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                let tempCanvas = null;
+                if (canvas.width > 0 && canvas.height > 0) {
+                    tempCanvas = document.createElement('canvas');
+                    tempCanvas.width = canvas.width;
+                    tempCanvas.height = canvas.height;
+                    tempCanvas.getContext('2d').drawImage(canvas, 0, 0);
+                }
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+                if (tempCanvas) {
+                    ctx.drawImage(tempCanvas, 0, 0);
+                }
+            }
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+        }
+        window.addEventListener('load', resizeCanvas);
+        window.addEventListener('resize', resizeCanvas);
+
+        function getCanvasPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function startDrawing(e) {
+            e.preventDefault();
+            drawing = true;
+            const pos = getCanvasPos(e);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+        }
+
+        function drawMove(e) {
+            if (!drawing) return;
+            e.preventDefault();
+            const pos = getCanvasPos(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+        }
+
+        function stopDrawing(e) {
+            if (!drawing) return;
+            e.preventDefault();
+            drawing = false;
+            ctx.closePath();
+        }
+
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', drawMove);
+        window.addEventListener('mouseup', stopDrawing);
+
+        canvas.addEventListener('touchstart', startDrawing, { passive: false });
+        canvas.addEventListener('touchmove', drawMove, { passive: false });
+        window.addEventListener('touchend', stopDrawing);
+
+        function clearSignatureCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            showToast('✍️', 'Garabato limpiado');
+        }
+
+        // Reconocimiento de voz con Web Speech API para dictar firma/nombre
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        let isRecording = false;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.lang = 'es-ES';
+            recognition.interimResults = true;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = () => {
+                isRecording = true;
+                const micBtn = document.getElementById('mic-btn');
+                const micIcon = document.getElementById('mic-icon');
+                const micText = document.getElementById('mic-text');
+                const micStatus = document.getElementById('mic-status');
+
+                micBtn.classList.add('recording-active');
+                micIcon.textContent = '⏹️';
+                micText.textContent = 'Escuchando...';
+                micStatus.textContent = '¡Habla ahora! Di tu nombre o firma...';
+            };
+
+            recognition.onresult = (event) => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                const cleanText = transcript.replace(/\.$/, '').trim();
+                if (cleanText.length > 0) {
+                    document.getElementById('firma-texto').value = cleanText;
+                }
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Error de reconocimiento de voz:', event.error);
+                const micStatus = document.getElementById('mic-status');
+                if (event.error === 'not-allowed') {
+                    micStatus.textContent = 'Permite el micrófono o escribe tu firma en el recuadro.';
+                } else if (event.error === 'no-speech') {
+                    micStatus.textContent = 'No escuché ningún sonido. Intenta de nuevo.';
+                } else {
+                    micStatus.textContent = 'Puedes escribir tu firma directamente en el recuadro.';
+                }
+                resetMicUI();
+            };
+
+            recognition.onend = () => {
+                resetMicUI();
+                const currentVal = document.getElementById('firma-texto').value.trim();
+                if (currentVal) {
+                    document.getElementById('mic-status').textContent = '¡Firma guardada en el recuadro!';
+                    showToast('🎙️', '¡Listo! Tu dictado se escribió');
+                }
+            };
+        }
+
+        function resetMicUI() {
+            isRecording = false;
+            const micBtn = document.getElementById('mic-btn');
+            const micIcon = document.getElementById('mic-icon');
+            const micText = document.getElementById('mic-text');
+            micBtn.classList.remove('recording-active');
+            micIcon.textContent = '🎙️';
+            micText.textContent = 'Dictar firma';
+        }
+
+        function toggleVoiceRecording() {
+            if (!recognition) {
+                document.getElementById('mic-status').textContent = 'Tu navegador no soporta dictado por voz. Escribe tu firma directamente.';
+                document.getElementById('firma-texto').focus();
+                return;
+            }
+
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                try {
+                    recognition.start();
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+        }
+
+        // Descarga toda la ficha completada como imagen PNG
+        async function downloadFicha() {
+            const btn = document.getElementById('download-btn');
+            const originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span>⏳</span><span>Preparando tu ficha...</span>';
+
+            try {
+                const fichaElement = document.getElementById('ficha-capturable');
+                const nombreAlumno = document.getElementById('nombre').value.trim();
+                const fileName = nombreAlumno 
+                    ? `Plan_Lector_Dia1_${nombreAlumno.replace(/\s+/g, '_')}.png` 
+                    : 'Plan_Lector_Dia1_Modo_Eco.png';
+
+                const canvasResult = await html2canvas(fichaElement, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: '#ffffff',
+                    logging: false
+                });
+
+                const link = document.createElement('a');
+                link.download = fileName;
+                link.href = canvasResult.toDataURL('image/png');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                showToast('🎉', '¡Tu plan lector se descargó con éxito!');
+            } catch (error) {
+                console.error('Error al descargar:', error);
+                showToast('⚠️', 'Hubo un problema al generar la imagen.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+            }
+        }
+    </script>
+</body>
+</html>
