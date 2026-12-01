@@ -366,21 +366,6 @@
             }, 3000);
         }
 
-        // Alterna check (✔️) para metas, sentidos y estrategias
-        const checkStates = {};
-        function toggleCheck(id) {
-            checkStates[id] = !checkStates[id];
-            const box = document.getElementById(`box-${id}`);
-            const card = document.getElementById(`card-${id}`);
-            if (checkStates[id]) {
-                box.textContent = '✔️';
-                card.classList.add('selected-card');
-            } else {
-                box.textContent = '[ ]';
-                card.classList.remove('selected-card');
-            }
-        }
-
         // Alterna check (✔️) para metas, sentidos, estrategias y plan de auxilio
         const checkStates = {};
         function toggleCheck(id) {
