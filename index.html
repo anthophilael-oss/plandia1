@@ -8,6 +8,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- html2canvas para capturar y descargar la ficha completada como imagen PNG -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Confeti -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.browser.min.js"></script>
     <!-- Google Fonts: Nunito con tipografía clara y amigable para 1.º de Primaria -->
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
     
@@ -53,9 +55,57 @@
             animation: pulse-ring 1.5s infinite;
             background: linear-gradient(135deg, #ef4444, #dc2626) !important;
         }
+
+        /* ===== EFECTOS NUEVOS ===== */
+        /* Rebote al seleccionar una tarjeta */
+        @keyframes popAnim {
+            0%   { transform: scale(0.92); }
+            50%  { transform: scale(1.09); }
+            100% { transform: scale(1.02); }
+        }
+        .pop { animation: popAnim 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+        /* Rebote de la carita / casilla */
+        @keyframes emojiBounce {
+            0%   { transform: scale(1) rotate(0deg); }
+            35%  { transform: scale(1.7) rotate(-12deg); }
+            65%  { transform: scale(1.4) rotate(10deg); }
+            100% { transform: scale(1.25) rotate(0deg); }
+        }
+        .emoji-bounce { animation: emojiBounce 0.6s ease-out; }
+
+        /* Emoji que sube y se desvanece donde hiciste clic */
+        @keyframes floatUp {
+            0%   { opacity: 1; transform: translate(-50%, -50%) scale(0.6); }
+            100% { opacity: 0; transform: translate(-50%, -190%) scale(1.5); }
+        }
+        .float-emoji {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-size: 2rem;
+            animation: floatUp 0.9s ease-out forwards;
+        }
+
+        /* Botón de sonido */
+        #sound-toggle {
+            position: fixed;
+            left: 1rem;
+            bottom: 1rem;
+            z-index: 60;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .pop, .emoji-bounce, .float-emoji { animation: none; }
+        }
     </style>
 </head>
 <body class="p-3 sm:p-6 md:p-8 text-amber-950">
+
+    <!-- Botón para activar/silenciar sonidos (no sale en la descarga) -->
+    <button type="button" id="sound-toggle" data-html2canvas-ignore="true" onclick="toggleSound()" class="bg-white/90 hover:bg-white border-4 border-amber-400 text-amber-950 font-black text-lg px-4 py-2 rounded-2xl shadow-lg cursor-pointer">
+        🔊 Sonido: SÍ
+    </button>
 
     <!-- Notificación flotante en tonos dorados/ámbar -->
     <div id="toast-msg" class="fixed top-5 right-5 z-50 hidden transform transition-all duration-300 bg-amber-700 text-white px-6 py-4 rounded-2xl shadow-2xl text-xl font-bold flex items-center gap-3 border-2 border-amber-300">
@@ -354,6 +404,133 @@
     </div>
 
     <script>
+        // =====================================================
+        //  SONIDOS (se generan con el navegador, sin archivos)
+        // =====================================================
+        let audioCtx = null;
+        let soundOn = true;
+
+        function getCtx() {
+            if (!soundOn) return null;
+            try {
+                if (!audioCtx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (!AC) return null;
+                    audioCtx = new AC();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                return audioCtx;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function tone(freq, dur = 0.15, type = 'sine', vol = 0.25, delay = 0, slideTo = null) {
+            const ctx = getCtx();
+            if (!ctx) return;
+            const t = ctx.currentTime + delay;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, t);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + dur + 0.05);
+        }
+
+        function melody(notes, step = 0.1, type = 'triangle', dur = 0.22, vol = 0.25) {
+            notes.forEach((f, i) => tone(f, dur, type, vol, i * step));
+        }
+
+        const sfx = {
+            click:   () => tone(520, 0.09, 'triangle', 0.2, 0, 780),
+            check:   () => { tone(660, 0.12, 'sine', 0.25); tone(880, 0.2, 'sine', 0.25, 0.09); },
+            uncheck: () => tone(440, 0.14, 'triangle', 0.18, 0, 260),
+            mood:    () => melody([523, 659, 784, 1047], 0.08, 'triangle', 0.22),
+            tick:    () => tone(900, 0.05, 'triangle', 0.12, 0, 1200),
+            pop:     () => tone(600, 0.12, 'sine', 0.2, 0, 1000),
+            micOn:   () => tone(400, 0.18, 'sine', 0.25, 0, 900),
+            micOff:  () => tone(700, 0.18, 'sine', 0.25, 0, 350),
+            swoosh:  () => tone(900, 0.25, 'sawtooth', 0.07, 0, 200),
+            success: () => melody([523, 659, 784, 1047, 1319], 0.09, 'triangle', 0.25)
+        };
+
+        function toggleSound() {
+            soundOn = !soundOn;
+            const btn = document.getElementById('sound-toggle');
+            btn.textContent = soundOn ? '🔊 Sonido: SÍ' : '🔇 Sonido: NO';
+            if (soundOn) sfx.click();
+        }
+
+        // =====================================================
+        //  EFECTOS VISUALES (confeti, emojis flotantes, rebotes)
+        // =====================================================
+        let lastX = window.innerWidth / 2;
+        let lastY = window.innerHeight / 2;
+        const COLORS = ['#f59e0b', '#fbbf24', '#d97706', '#facc15', '#fb923c', '#34d399', '#f472b6'];
+
+        // Guarda dónde hiciste clic y activa el audio en el primer toque
+        document.addEventListener('pointerdown', (e) => {
+            lastX = e.clientX;
+            lastY = e.clientY;
+            getCtx();
+        }, true);
+
+        function confettiOrigin() {
+            return { x: lastX / window.innerWidth, y: lastY / window.innerHeight };
+        }
+
+        function smallBurst() {
+            if (typeof confetti !== 'function') return;
+            confetti({
+                particleCount: 22,
+                spread: 60,
+                startVelocity: 25,
+                scalar: 0.8,
+                ticks: 80,
+                origin: confettiOrigin(),
+                colors: COLORS
+            });
+        }
+
+        function bigConfetti() {
+            if (typeof confetti !== 'function') return;
+            const end = Date.now() + 1800;
+            (function frame() {
+                confetti({ particleCount: 6, angle: 60, spread: 70, origin: { x: 0, y: 0.7 }, colors: COLORS });
+                confetti({ particleCount: 6, angle: 120, spread: 70, origin: { x: 1, y: 0.7 }, colors: COLORS });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            })();
+            confetti({ particleCount: 160, spread: 110, startVelocity: 45, origin: { x: 0.5, y: 0.55 }, colors: COLORS });
+            try {
+                const star = confetti.shapeFromText({ text: '⭐', scalar: 2 });
+                confetti({ particleCount: 30, spread: 120, startVelocity: 35, scalar: 2, shapes: [star], origin: { x: 0.5, y: 0.5 } });
+            } catch (e) { /* si no hay estrellas, seguimos con confeti normal */ }
+        }
+
+        function floatEmoji(emoji) {
+            const el = document.createElement('span');
+            el.className = 'float-emoji';
+            el.textContent = emoji;
+            el.style.left = lastX + 'px';
+            el.style.top = lastY + 'px';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1000);
+        }
+
+        function popEl(el, cls = 'pop') {
+            if (!el) return;
+            el.classList.remove(cls);
+            void el.offsetWidth; // reinicia la animación
+            el.classList.add(cls);
+            setTimeout(() => el.classList.remove(cls), 700);
+        }
+
         // Muestra una notificación flotante temporal en pantalla
         function showToast(icon, text) {
             const toast = document.getElementById('toast-msg');
@@ -368,6 +545,7 @@
 
         // Alterna check (✔️) para metas, sentidos, estrategias y plan de auxilio
         const checkStates = {};
+        const CHECK_EMOJIS = { meta: '🎯', sentido: '🌈', est: '💡', aux: '🛡️' };
         function toggleCheck(id) {
             checkStates[id] = !checkStates[id];
             const box = document.getElementById(`box-${id}`);
@@ -375,9 +553,16 @@
             if (checkStates[id]) {
                 box.textContent = '✔️';
                 card.classList.add('selected-card');
+                // Efectos al marcar
+                sfx.check();
+                popEl(card);
+                popEl(box, 'emoji-bounce');
+                floatEmoji(CHECK_EMOJIS[id.split('-')[0]] || '✨');
+                smallBurst();
             } else {
                 box.textContent = '[ ]';
                 card.classList.remove('selected-card');
+                sfx.uncheck();
             }
         }
 
@@ -401,12 +586,19 @@
                     emoji.classList.remove('scale-125');
                 }
             }
+            // Efectos
+            sfx.mood();
+            popEl(document.getElementById(`mood-${index}`));
+            popEl(document.getElementById(`mood-emoji-${index}`), 'emoji-bounce');
+            floatEmoji(document.getElementById(`mood-emoji-${index}`).textContent);
+            smallBurst();
         }
 
         // Lienzo interactivo para firma, garabato o huellita
         const canvas = document.getElementById('firma-canvas');
         const ctx = canvas.getContext('2d');
         let drawing = false;
+        let hasSigned = false; // para celebrar solo el primer trazo
 
         function resizeCanvas() {
             const rect = canvas.getBoundingClientRect();
@@ -448,6 +640,7 @@
             const pos = getCanvasPos(e);
             ctx.beginPath();
             ctx.moveTo(pos.x, pos.y);
+            sfx.tick();
         }
 
         function drawMove(e) {
@@ -463,6 +656,16 @@
             e.preventDefault();
             drawing = false;
             ctx.closePath();
+            // Efectos al terminar el trazo
+            if (!hasSigned) {
+                hasSigned = true;
+                sfx.success();
+                floatEmoji('✍️');
+                smallBurst();
+                showToast('✍️', '¡Qué linda firma!');
+            } else {
+                sfx.pop();
+            }
         }
 
         canvas.addEventListener('mousedown', startDrawing);
@@ -475,6 +678,8 @@
 
         function clearSignatureCanvas() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hasSigned = false;
+            sfx.swoosh();
             showToast('✍️', 'Garabato limpiado');
         }
 
@@ -500,6 +705,7 @@
                 micIcon.textContent = '⏹️';
                 micText.textContent = 'Escuchando...';
                 micStatus.textContent = '¡Habla ahora! Di tu nombre o firma...';
+                sfx.micOn();
             };
 
             recognition.onresult = (event) => {
@@ -532,6 +738,14 @@
                 if (currentVal) {
                     document.getElementById('mic-status').textContent = '¡Firma guardada en el recuadro!';
                     showToast('🎙️', '¡Listo! Tu dictado se escribió');
+                    // Efectos de dictado guardado
+                    sfx.success();
+                    popEl(document.getElementById('firma-texto'), 'emoji-bounce');
+                    lastX = window.innerWidth / 2;
+                    lastY = window.innerHeight / 2;
+                    smallBurst();
+                } else {
+                    sfx.micOff();
                 }
             };
         }
@@ -548,6 +762,7 @@
 
         function toggleVoiceRecording() {
             if (!recognition) {
+                sfx.uncheck();
                 document.getElementById('mic-status').textContent = 'Tu navegador no soporta dictado por voz. Escribe tu firma directamente.';
                 document.getElementById('firma-texto').focus();
                 return;
@@ -570,6 +785,7 @@
             const originalHTML = btn.innerHTML;
             btn.disabled = true;
             btn.innerHTML = '<span>⏳</span><span>Preparando tu ficha...</span>';
+            sfx.click();
 
             try {
                 const fichaElement = document.getElementById('ficha-capturable');
@@ -593,9 +809,12 @@
                 document.body.removeChild(link);
 
                 showToast('🎉', '¡Tu plan lector se descargó con éxito!');
+                sfx.success();
+                bigConfetti();
             } catch (error) {
                 console.error('Error al descargar:', error);
                 showToast('⚠️', 'Hubo un problema al generar la imagen.');
+                sfx.uncheck();
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = originalHTML;
