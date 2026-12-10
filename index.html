@@ -14,36 +14,38 @@
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
     
     <style>
-        /* Fondo en familia de color dorado / ámbar */
-        body {
-           font-family: 'Nunito', sans-serif;
-background: linear-gradient(135deg, #fee2e2 0%, #fecaca 50%, #fda4af 100%);
-min-height: 100vh;
-        }
-        /* Líneas de escritura doradas/ámbar tipo cuaderno */
-        .input-line {
-            border: none;
-            border-bottom: 3px dashed #d97706;
-            background-color: rgba(255, 255, 255, 0.88);
-            border-radius: 0.5rem 0.5rem 0 0;
-            padding: 0.25rem 0.75rem;
-            font-size: 1.35rem;
-            font-weight: 800;
-            color: #78350f;
-            outline: none;
-            transition: all 0.2s;
-        }
-        .input-line:focus {
-            border-bottom: 3px solid #b45309;
-            background-color: #ffffff;
-            box-shadow: 0 4px 10px -2px rgba(217, 119, 6, 0.25);
-        }
-        /* Tarjeta seleccionada en ámbar/dorado intenso */
-        .selected-card {
-            transform: scale(1.02);
-            border-color: #d97706 !important;
-            background-color: #fef3c7 !important;
-            box-shadow: 0 10px 15px -3px rgba(217, 119, 6, 0.25);
+    /* Fondo en familia de color rojo suave / rosado cálido */
+    body {
+        font-family: 'Nunito', sans-serif;
+        background: linear-gradient(135deg, #fee2e2 0%, #fecaca 50%, #fda4af 100%);
+        min-height: 100vh;
+    }
+    /* Líneas de escritura rojas tipo cuaderno */
+    .input-line {
+        border: none;
+        border-bottom: 3px dashed #dc2626;
+        background-color: rgba(255, 255, 255, 0.88);
+        border-radius: 0.5rem 0.5rem 0 0;
+        padding: 0.25rem 0.75rem;
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: #7f1d1d;
+        outline: none;
+        transition: all 0.2s;
+    }
+    .input-line:focus {
+        border-bottom: 3px solid #b91c1c;
+        background-color: #ffffff;
+        box-shadow: 0 4px 10px -2px rgba(220, 38, 38, 0.25);
+    }
+    /* Tarjeta seleccionada en rojo intenso */
+    .selected-card {
+        transform: scale(1.02);
+        border-color: #dc2626 !important;
+        background-color: #fee2e2 !important;
+        box-shadow: 0 10px 15px -3px rgba(220, 38, 38, 0.25);
+    }
+</style>
         }
         /* Animación de pulso cuando el micrófono está grabando */
         @keyframes pulse-ring {
